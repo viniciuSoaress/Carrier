@@ -72,7 +72,7 @@ public class CollectionService {
 
     public Page<CollectionResponseDTO> getAllCollection(UUID userId, int page, int size){
         User user = getUser(userId);
-        int safePage = Math.min(0, page);
+        int safePage = Math.max(0, page);
         int safeSize = Math.clamp(size, 1, 100);
         Pageable pageable = PageRequest.of(
                 safePage,
