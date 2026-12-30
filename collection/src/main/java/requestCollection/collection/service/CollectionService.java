@@ -8,7 +8,9 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.JpaSort;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 import requestCollection.address.entity.Address;
 import requestCollection.address.repository.AddressRepository;
 import requestCollection.collection.dto.CollectionRequestDTO;
@@ -60,14 +62,19 @@ public class CollectionService {
     }
 
     public void deleteCollection(UUID collectionId, UUID userId) {
-        collectionRepository.findById(collectionId)
-                .map(collection -> {
-                    if (collection.getUser().getId().equals(userId)) {
-                        collectionRepository.delete(collection);
-                        return "Deletado.";
-                    }
-                    return "Não autorizado.";
-                });
+        var collection = collectionRepository.findById(collectionId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Coleta não encontrada."
+                ));
+
+        if (!collection.getUser().getId().equals(userId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Você não tem permissão para excluir esta coleta."
+            );
+        }
+        collectionRepository.delete(collection);
     }
 
     public Page<CollectionResponseDTO> getAllCollection(UUID userId, int page, int size){

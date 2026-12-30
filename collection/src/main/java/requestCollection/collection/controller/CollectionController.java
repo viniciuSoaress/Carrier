@@ -45,6 +45,6 @@ public class CollectionController {
     public ResponseEntity<Void> delete(@AuthenticationPrincipal User user, @PathVariable UUID id){
         UUID userId = user.getId();
         this.collectionService.deleteCollection(id, userId);
-        return ResponseEntity.status(203).build();
+        return ResponseEntity.noContent().build();
     }
 }
