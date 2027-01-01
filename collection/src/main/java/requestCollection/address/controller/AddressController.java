@@ -1,5 +1,6 @@
 package requestCollection.address.controller;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import requestCollection.address.dto.AddressRequestDTO;
 import requestCollection.address.dto.AddressResponseDTO;
@@ -26,7 +27,7 @@ public class AddressController {
     public ResponseEntity<Void> create(@RequestBody @Valid AddressRequestDTO data, @AuthenticationPrincipal User user){
         UUID userId = user.getId();
         this.addressService.createdAddress(userId, data);
-        return ResponseEntity.ok(null);
+        return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
     @GetMapping
@@ -46,10 +47,10 @@ public class AddressController {
         return ResponseEntity.ok(this.addressService.updateAddress(id, user.getId(), data));
     }
 
-    @DeleteMapping("{/id}")
+    @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable UUID id, @AuthenticationPrincipal User user){
         UUID userId = user.getId();
         this.addressService.deleteAddress(id, userId);
-        return ResponseEntity.ok(null);
+        return ResponseEntity.noContent().build();
     }
 }
