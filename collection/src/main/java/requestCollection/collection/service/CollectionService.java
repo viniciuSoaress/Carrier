@@ -44,9 +44,9 @@ public class CollectionService {
     }
 
     @Transactional
-    public void createCollection(CollectionRequestDTO data){
+    public void createCollection(UUID userId, CollectionRequestDTO data){
         Address address = this.addressRepository.getReferenceById(data.address_id());
-        User user = getUser(data.users_id());
+        User user = getUser(userId);
         Collection newCollection = new Collection(
                 data.item_name(),
                 data.quantity(),

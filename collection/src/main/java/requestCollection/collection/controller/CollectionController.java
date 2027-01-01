@@ -25,8 +25,9 @@ public class CollectionController {
     }
 
     @PostMapping
-    public ResponseEntity<Void> create(@Valid @RequestBody CollectionRequestDTO data){
-        this.collectionService.createCollection(data);
+    public ResponseEntity<Void> create(@AuthenticationPrincipal User user,
+                                       @Valid @RequestBody CollectionRequestDTO data) {
+        this.collectionService.createCollection(user.getId(), data);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
