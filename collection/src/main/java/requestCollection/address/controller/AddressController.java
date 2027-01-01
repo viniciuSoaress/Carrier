@@ -1,5 +1,6 @@
 package requestCollection.address.controller;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import requestCollection.address.dto.AddressRequestDTO;
 import requestCollection.address.dto.AddressResponseDTO;
 import requestCollection.address.service.AddressService;
@@ -7,6 +8,7 @@ import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import requestCollection.user.entity.User;
 
 import java.util.UUID;
 
@@ -26,26 +28,29 @@ public class AddressController {
         return ResponseEntity.ok(null);
     }
 
-    @GetMapping("/{users_id}")
+    @GetMapping
     public ResponseEntity<Page<AddressResponseDTO>> getAll(
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size,
-            @PathVariable UUID users_id
+            @AuthenticationPrincipal User user
             ){
-        return ResponseEntity.ok(this.addressService.getAllAddress(page, size, users_id));
+        UUID userId = user.getId();
+        return ResponseEntity.ok(this.addressService.getAllAddress(page, size, userId));
     }
 
-    @PutMapping("/{id}")
+    @PutMapping
     public ResponseEntity<AddressResponseDTO> update(
-            @PathVariable UUID id,
+            @AuthenticationPrincipal User user,
             @RequestBody @Valid AddressRequestDTO data ){
+        UUID userId = user.getId();
         return ResponseEntity.ok(
-                this.addressService.updateAddress(id, data)
+                this.addressService.updateAddress(userId, data)
 
         );
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable UUID id){
+    @DeleteMapping
+    public ResponseEntity<Void> delete(@PathVariable UUID id, @AuthenticationPrincipal User user){
+        UUID userId = user.getId();
         this.addressService.deleteAddress(id);
         return ResponseEntity.ok(null);
     }
