@@ -23,8 +23,9 @@ public class AddressController {
     }
 
     @PostMapping
-    public ResponseEntity<Void> create(@RequestBody @Valid AddressRequestDTO data){
-        this.addressService.createdAddress(data);
+    public ResponseEntity<Void> create(@RequestBody @Valid AddressRequestDTO data, @AuthenticationPrincipal User user){
+        UUID userId = user.getId();
+        this.addressService.createdAddress(userId, data);
         return ResponseEntity.ok(null);
     }
 
@@ -37,21 +38,18 @@ public class AddressController {
         return ResponseEntity.ok(this.addressService.getAllAddress(page, size, userId));
     }
 
-    @PutMapping
+    @PutMapping("/{id}")
     public ResponseEntity<AddressResponseDTO> update(
+            @PathVariable UUID id,
             @AuthenticationPrincipal User user,
-            @RequestBody @Valid AddressRequestDTO data ){
-        UUID userId = user.getId();
-        return ResponseEntity.ok(
-                this.addressService.updateAddress(userId, data)
-
-        );
+            @RequestBody @Valid AddressRequestDTO data) {
+        return ResponseEntity.ok(this.addressService.updateAddress(id, user.getId(), data));
     }
 
-    @DeleteMapping
+    @DeleteMapping("{/id}")
     public ResponseEntity<Void> delete(@PathVariable UUID id, @AuthenticationPrincipal User user){
         UUID userId = user.getId();
-        this.addressService.deleteAddress(id);
+        this.addressService.deleteAddress(id, userId);
         return ResponseEntity.ok(null);
     }
 }
