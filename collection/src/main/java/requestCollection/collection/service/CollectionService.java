@@ -45,7 +45,19 @@ public class CollectionService {
 
     @Transactional
     public void createCollection(UUID userId, CollectionRequestDTO data){
-        Address address = this.addressRepository.getReferenceById(data.address_id());
+        Address address = this.addressRepository.findById(data.address_id())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Endereço não encontrado."
+                ));
+
+        if (!address.getUser().getId().equals(userId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Você não tem permissão para usar este endereço."
+            );
+        }
+
         User user = getUser(userId);
         Collection newCollection = new Collection(
                 data.item_name(),
