@@ -1,0 +1,83 @@
+services:
+  collection-db:
+    image: postgres:17-alpine
+    container_name: db_carrier
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: collection_db
+      POSTGRES_USER: collection_db
+      POSTGRES_PASSWORD: ${COLLECTION_DB_PASSWORD:?Defina COLLECTION_DB_PASSWORD no arquivo .env}
+    ports:
+      - "5491:5432"
+    volumes:
+      - collection_postgres_data:/var/lib/postgresql/data
+    networks:
+      - carrier-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U collection_db -d collection_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  delivery-db:
+    image: postgres:17-alpine
+    container_name: delivery_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: delivery_db
+      POSTGRES_USER: delivery_db
+      POSTGRES_PASSWORD: ${DELIVERY_DB_PASSWORD:?Defina DELIVERY_DB_PASSWORD no arquivo .env}
+    ports:
+      - "5490:5432"
+    volumes:
+      - delivery_postgres_data:/var/lib/postgresql/data
+    networks:
+      - carrier-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U delivery_db -d delivery_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  kafka:
+    image: apache/kafka:4.3.1
+    container_name: kafka_carrier
+    restart: unless-stopped
+    ports:
+      - "9095:9095"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: "broker,controller"
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka_carrier:9093"
+      KAFKA_LISTENERS: "PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093,EXTERNAL://0.0.0.0:9095"
+      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://kafka:9092,EXTERNAL://localhost:9095"
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT"
+      KAFKA_CONTROLLER_LISTENER_NAMES: "CONTROLLER"
+      KAFKA_LOG_DIRS: "/var/lib/kafka/data"
+      CLUSTER_ID: "4L62YDkVgCBm2vEQ6_6Ynw"
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    networks:
+      - carrier-network
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  collection_postgres_data:
+    driver: local
+  delivery_postgres_data:
+    driver: local
+  kafka_data:
+    driver: local
+
+networks:
+  carrier-network:
+    name: carrier-network
